@@ -1,3 +1,10 @@
+MAXDAYS=30
+# Pi-hole: Grab remote and local version every 24 hours
 59 1  * * 0 setpriv --reuid=pihole --regid=pihole --init-groups env USER=pihole HOME=/home/pihole sh -c 'PATH="$PATH:/usr/sbin:/usr/local/bin/" pihole updateGravity >/var/log/pihole/pihole_updateGravity.log || cat /var/log/pihole/pihole_updateGravity.log'
-00 00 * * * /usr/sbin/logrotate /etc/logrotate.d/pihole
+
+# flush logs
+05 00 * * * /usr/sbin/logrotate /etc/logrotate.d/pihole
 59 17 * * * PATH="$PATH:/usr/sbin:/usr/local/bin/" pihole updatechecker
+
+#clean /var/log
+@weekly find /var/log/ -type f -mtime +${MAXDAYS} -delete
